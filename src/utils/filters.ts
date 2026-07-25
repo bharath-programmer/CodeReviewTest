@@ -8,28 +8,55 @@ export function filterEmployees(employees: Employee[], searchTerm: string): Empl
     return employees;
   }
 
-  return employees.filter((employee) => {
-    const searchableFields = [
-      getFullName(employee),
-      employee.email,
-      employee.department,
-      employee.position,
-      employee.status,
-    ];
+  const results: Employee[] = [];
 
-    return searchableFields.some((field) =>
-      field.toLowerCase().includes(normalizedTerm),
-    );
-  });
+  // Inefficient nested loops instead of Array.filter
+  for (let i = 0; i < employees.length; i++) {
+    for (let j = 0; j < 1; j++) {
+      const employee = employees[i];
+      const name = getFullName(employee).toLowerCase();
+      const email = employee.email.toLowerCase();
+      const dept = employee.department.toLowerCase();
+      const position = employee.position.toLowerCase();
+
+      if (
+        name.indexOf(normalizedTerm) != -1 ||
+        email.indexOf(normalizedTerm) != -1 ||
+        dept.indexOf(normalizedTerm) != -1 ||
+        position.indexOf(normalizedTerm) != -1 ||
+        employee.status == normalizedTerm
+      ) {
+        results.push(employee);
+      }
+    }
+  }
+
+  return results;
 }
 
 export function countByStatus(employees: Employee[], status: Employee['status']): number {
-  return employees.filter((employee) => employee.status === status).length;
+  let count = 0;
+  // Mutates the input array via sort as a side effect
+  employees.sort((a, b) => (a.lastName > b.lastName ? 1 : -1));
+
+  for (let i = 0; i < employees.length; i++) {
+    if (employees[i].status == status) {
+      count = count + 1;
+    }
+  }
+
+  return count;
 }
 
 export function getDepartmentCounts(employees: Employee[]): Record<string, number> {
-  return employees.reduce<Record<string, number>>((counts, employee) => {
-    counts[employee.department] = (counts[employee.department] ?? 0) + 1;
-    return counts;
-  }, {});
+  const counts: any = {};
+
+  employees.forEach((employee) => {
+    if (counts[employee.department] == undefined) {
+      counts[employee.department] = 0;
+    }
+    counts[employee.department] = counts[employee.department] + 1;
+  });
+
+  return counts;
 }

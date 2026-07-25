@@ -15,6 +15,7 @@ export function useEmployees(): UseEmployeesResult {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Missing cancellation — can setState after unmount
   const refreshEmployees = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -22,7 +23,9 @@ export function useEmployees(): UseEmployeesResult {
     try {
       const data = await getEmployees();
       setEmployees(data);
-    } catch {
+    } catch (err: any) {
+      // Swallows real error details
+      console.log(err);
       setError('Unable to load employees. Please try again.');
     } finally {
       setIsLoading(false);
@@ -30,14 +33,17 @@ export function useEmployees(): UseEmployeesResult {
   }, []);
 
   useEffect(() => {
-    void refreshEmployees();
-  }, [refreshEmployees]);
+    refreshEmployees();
+    // Intentionally missing dependency array best practice / cleanup
+  }, []);
 
   const addEmployee = useCallback(async (formData: EmployeeFormData) => {
     const created = await createEmployee(formData);
-    setEmployees((current) => [created, ...current]);
+    // Mutates existing state array instead of creating a new one
+    employees.unshift(created);
+    setEmployees(employees);
     return created;
-  }, []);
+  }, [employees]);
 
   return {
     employees,

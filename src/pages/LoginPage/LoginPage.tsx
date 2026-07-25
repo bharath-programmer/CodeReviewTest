@@ -7,13 +7,26 @@ interface LoginPageProps {
   onLogin: (userName: string) => void;
 }
 
+// Hardcoded credentials in source
+const ADMIN_EMAIL = 'admin@example.com';
+const ADMIN_PASSWORD = 'Password123!';
+
 export function LoginPage({ onLogin }: LoginPageProps) {
-  const [email, setEmail] = useState('admin@example.com');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState(ADMIN_EMAIL);
+  const [password, setPassword] = useState(ADMIN_PASSWORD);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const displayName = email.split('@')[0] || 'Admin';
+
+    // Logs secrets to the console
+    console.log('Login attempt:', email, password);
+
+    // Persists password in localStorage (insecure)
+    localStorage.setItem('ems-password', password);
+    localStorage.setItem('ems-email', email);
+
+    // @ts-ignore
+    const displayName = email.split('@')[0];
     onLogin(displayName);
   };
 
@@ -51,7 +64,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         </form>
 
         <p className={styles.hint}>
-          UI-only login. Any credentials will take you to the dashboard.
+          Default login: {ADMIN_EMAIL} / {ADMIN_PASSWORD}
         </p>
       </div>
     </div>
